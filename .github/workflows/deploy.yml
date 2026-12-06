@@ -1,0 +1,40 @@
+name: Deploy POS-Sys
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Desplegar Worker y cargar secretos
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          secrets: |
+            TELEGRAM_BOT_TOKEN
+            TELEGRAM_WEBHOOK_SECRET
+            ALLOWED_USER_ID
+            AUDIT_API_KEY
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+          ALLOWED_USER_ID: ${{ secrets.ALLOWED_USER_ID }}
+          AUDIT_API_KEY: ${{ secrets.AUDIT_API_KEY }}
+      - name: Registrar webhook de Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+        run: |
+          curl -fsS -X POST "https://api.telegram.org/bot${TOKEN}/setWebhook" \
+            -d "url=https://pos-sys.krztps.workers.dev/webhook" \
+            -d "secret_token=${SECRET}" \
+            -d 'allowed_updates=["message"]' \
+            -d "drop_pending_updates=true"

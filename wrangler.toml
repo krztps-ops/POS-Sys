@@ -1,0 +1,21 @@
+name = "pos-sys"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "POOL_KV"
+id = "632a15053c2f4b8580205174f9162cf5"
+
+[vars]
+# Modo auditoría (fijo, fuera del pool). Ajusta el modelo a uno vigente en tu cuenta.
+AUDIT_PROVIDER = "anthropic"                 # anthropic | openai | gemini
+AUDIT_URL = "https://api.anthropic.com"      # o URL de Cloudflare AI Gateway
+AUDIT_MODEL = "claude-sonnet-5-5"
+AUDIT_MAX_TOKENS = "1800"
+
+[observability]
+enabled = true
+
+# Secretos (NO van aquí): TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
+# ALLOWED_USER_ID, AUDIT_API_KEY  ->  npx wrangler secret put <NOMBRE>
