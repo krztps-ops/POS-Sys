@@ -4,6 +4,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Los secretos del bot (TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET,
+# ALLOWED_USER_ID, AUDIT_API_KEY) viven en Cloudflare (Worker pos-sys).
+# Aquí solo se necesitan las credenciales para desplegar.
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -13,28 +16,8 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - name: Desplegar Worker y cargar secretos
+      - name: Desplegar Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          secrets: |
-            TELEGRAM_BOT_TOKEN
-            TELEGRAM_WEBHOOK_SECRET
-            ALLOWED_USER_ID
-            AUDIT_API_KEY
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
-          ALLOWED_USER_ID: ${{ secrets.ALLOWED_USER_ID }}
-          AUDIT_API_KEY: ${{ secrets.AUDIT_API_KEY }}
-      - name: Registrar webhook de Telegram
-        env:
-          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
-        run: |
-          curl -fsS -X POST "https://api.telegram.org/bot${TOKEN}/setWebhook" \
-            -d "url=https://pos-sys.krztps.workers.dev/webhook" \
-            -d "secret_token=${SECRET}" \
-            -d 'allowed_updates=["message"]' \
-            -d "drop_pending_updates=true"
